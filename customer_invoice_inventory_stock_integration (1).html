@@ -1,0 +1,1724 @@
+<!-- ... existing code ... -->
+    /* Print stylesheet: print only the active invoice modal cleanly */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #invoice-modal,
+      #invoice-modal * {
+        visibility: visible !important;
+      }
+      #invoice-modal {
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #invoice-printable-sheet {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 20px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Brand Identity (Editable Brand Name & Tagline) -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h1 id="header-brand-name" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">
+                  Ceylon Loom Studio
+                </h1>
+                <button
+                  type="button"
+                  onclick="openBrandSettingsModal()"
+                  class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition shrink-0"
+                  title="Edit Brand Name & Invoice Details"
+                >
+                  Brand Settings
+                </button>
+              </div>
+              <p id="header-brand-tagline" class="text-xs text-slate-500 truncate">
+                Orders, Income, Expenses &amp; Stock • Sri Lanka (LKR)
+              </p>
+            </div>
+          </div>
+          <span class="sm:hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+            LKR (Rs.)
+          </span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav aria-label="Primary Navigation" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto overflow-x-auto max-w-full">
+          <button
+            type="button"
+            id="tab-btn-dashboard"
+            onclick="switchTab('dashboard')"
+            class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-white text-indigo-600 shadow-xs"
+          >
+            Dashboard
+          </button>
+          <button
+            type="button"
+            id="tab-btn-orders"
+            onclick="switchTab('orders')"
+            class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900"
+          >
+            Orders
+          </button>
+          <button
+            type="button"
+            id="tab-btn-expenses"
+            onclick="switchTab('expenses')"
+            class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900"
+          >
+            Expenses
+          </button>
+          <button
+            type="button"
+            id="tab-btn-inventory"
+            onclick="switchTab('inventory')"
+            class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5"
+          >
+            <span>Inventory / Stock</span>
+            <span id="nav-low-stock-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">0</span>
+          </button>
+        </nav>
+
+        <!-- Utility Actions (Backup JSON, Export CSV, Reset Sample Data) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="exportJSONBackup()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 active:scale-[0.99] transition"
+            title="Download full JSON backup (Orders, Expenses, Inventory & Brand)"
+          >
+            <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Backup JSON</span>
+          </button>
+
+          <label
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 active:scale-[0.99] transition cursor-pointer"
+            title="Restore data from a previously exported JSON backup"
+          >
+            <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Restore JSON</span>
+            <input type="file" id="restore-json-input" accept=".json,application/json" onchange="handleRestoreJSON(event)" class="hidden" />
+          </label>
+
+          <button
+            type="button"
+            onclick="exportAllToCSV()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 active:scale-[0.99] transition"
+            title="Download CSV spreadsheet of Orders, Expenses & Inventory"
+          >
+            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 active:scale-[0.99] transition"
+            title="Reset back to sample clothing brand data"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset Sample</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 no-print">
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DASHBOARD                                                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+<!-- ... existing code ... -->
+            <span id="dash-net-margin-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+              Margin: 0%
+            </span>
+          </div>
+          <p class="mt-2 text-xs text-slate-400">Paid Income minus Total Expenses (Cashflow Basis)</p>
+        </div>
+      </div>
+
+      <!-- Inventory Quick Alert Strip on Dashboard -->
+      <div id="dashboard-low-stock-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200/90 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0">!</span>
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-amber-900">Low / Out-of-Stock Alert</p>
+            <p id="dashboard-low-stock-text" class="text-xs text-amber-800 mt-0.5"></p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="switchTab('inventory')"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700 transition shrink-0 self-start sm:self-auto"
+        >
+          Manage Stock
+        </button>
+      </div>
+
+      <!-- Secondary Breakdown & Quick Actions -->
+<!-- ... existing code ... -->
+<!-- ... existing code ... -->
+          <div class="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900">
+                  Order Items <span class="font-normal text-slate-500">(ඇණවුම් කරන ඇඳුම් - select from stock or enter custom item &amp; price)</span> *
+                </h4>
+                <p class="text-[11px] text-slate-500">
+                  Picking an item from Inventory fills its default Rs. price &amp; checks stock; you can still customize the price freely.
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="addOrderItemRow('create')"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 active:scale-[0.99] transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>+ Add Item <span class="font-normal">(+ තව Item එකක්)</span></span>
+              </button>
+            </div>
+
+            <!-- Datalist populated dynamically from Inventory + Presets -->
+            <datalist id="clothing-catalog-presets"></datalist>
+
+            <div id="create-order-items-container" class="space-y-2.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- ... existing code ... -->
+    <!-- TAB 3: EXPENSES                                                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-expenses" class="tab-panel hidden space-y-6">
+<!-- ... existing code ... -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: INVENTORY / STOCK MANAGEMENT                                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-inventory" class="tab-panel hidden space-y-6">
+      <!-- Inventory Summary Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Stock Units</p>
+          <p id="inv-total-units" class="mt-1.5 text-2xl font-extrabold text-slate-900">0 pcs</p>
+          <p class="mt-1 text-xs text-slate-400">Across all designs &amp; sizes</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stock Retail Value</p>
+          <p id="inv-retail-value" class="mt-1.5 text-2xl font-extrabold text-indigo-700">Rs. 0</p>
+          <p class="mt-1 text-xs text-slate-400">At default unit prices</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Low / Out of Stock</p>
+          <p id="inv-low-count" class="mt-1.5 text-2xl font-extrabold text-amber-600">0 items</p>
+          <p class="mt-1 text-xs text-slate-400">Threshold: &le; 5 units (or custom)</p>
+        </div>
+      </div>
+
+      <!-- Add / Update Clothing Stock Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Add Clothing Stock Item <span class="text-xs font-normal text-slate-500">(නව ඇඳුම් තොගයක් එකතු කරන්න)</span></h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Stock automatically deducts when an order is created and restores if an order is Returned, edited, or deleted.
+            </p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 self-start sm:self-auto">
+            Auto Stock Sync Active
+          </span>
+        </div>
+
+        <form id="inventory-form" onsubmit="handleAddInventoryItem(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+            <div class="lg:col-span-2">
+              <label for="inv-name" class="block text-xs font-semibold text-slate-700 mb-1">
+                Item / Design Name <span class="text-slate-400 font-normal">(ඇඳුමේ නම)</span> *
+              </label>
+              <input
+                type="text"
+                id="inv-name"
+                required
+                placeholder="e.g., Linen Oversized Shirt"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="inv-size" class="block text-xs font-semibold text-slate-700 mb-1">
+                Size
+              </label>
+              <select
+                id="inv-size"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="XS">XS</option>
+                <option value="S">S</option>
+                <option value="M" selected>M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+                <option value="XXL">XXL</option>
+                <option value="Free Size">Free Size</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="inv-price" class="block text-xs font-semibold text-slate-700 mb-1">
+                Default Price (Rs.) *
+              </label>
+              <input
+                type="number"
+                id="inv-price"
+                required
+                min="0"
+                step="1"
+                placeholder="e.g., 3800"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="inv-qty" class="block text-xs font-semibold text-slate-700 mb-1">
+                Stock Qty (pcs) *
+              </label>
+              <input
+                type="number"
+                id="inv-qty"
+                required
+                min="0"
+                step="1"
+                value="10"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="inv-low-threshold" class="block text-xs font-semibold text-slate-700 mb-1">
+                Low Stock Alert At
+              </label>
+              <input
+                type="number"
+                id="inv-low-threshold"
+                min="0"
+                step="1"
+                value="5"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end border-t border-slate-100">
+            <button
+              type="submit"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm active:scale-[0.99] transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Add to Inventory <span class="font-normal text-indigo-100">(තොගයට එක් කරන්න)</span></span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Inventory Table Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Clothing Inventory</h3>
+            <span id="inventory-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">0</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="search"
+              id="inventory-search"
+              oninput="renderInventoryTable()"
+              placeholder="Search design or size..."
+              class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <select
+              id="inventory-filter-stock"
+              onchange="renderInventoryTable()"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="ALL">All Stock Levels</option>
+              <option value="LOW_OR_OUT">Low / Out of Stock</option>
+              <option value="OUT">Out of Stock (0)</option>
+              <option value="IN_STOCK">Healthy Stock</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-scroll overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-3 rounded-tl-xl">Item / Design</th>
+                <th class="py-3 px-3 text-center">Size</th>
+                <th class="py-3 px-3 text-right">Default Price</th>
+                <th class="py-3 px-3 text-right">Available Qty</th>
+                <th class="py-3 px-3 text-right">Retail Value</th>
+                <th class="py-3 px-3">Stock Status</th>
+                <th class="py-3 px-3 text-center rounded-tr-xl">Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- BRAND SETTINGS MODAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="brand-settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Brand &amp; Invoice Settings</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Customize your clothing brand name and contact info on customer invoices.</p>
+        </div>
+        <button type="button" onclick="closeBrandSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="brand-settings-form" onsubmit="handleSaveBrandSettings(event)" class="space-y-3">
+        <div>
+          <label for="brand-input-name" class="block text-xs font-semibold text-slate-700 mb-1">Brand Name *</label>
+          <input type="text" id="brand-input-name" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="brand-input-tagline" class="block text-xs font-semibold text-slate-700 mb-1">Header Subtitle / Tagline</label>
+          <input type="text" id="brand-input-tagline" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="brand-input-phone" class="block text-xs font-semibold text-slate-700 mb-1">Brand Phone / WhatsApp</label>
+          <input type="text" id="brand-input-phone" placeholder="e.g., +94 77 123 4567" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="brand-input-address" class="block text-xs font-semibold text-slate-700 mb-1">Brand City / Instagram / Note</label>
+          <input type="text" id="brand-input-address" placeholder="e.g., Colombo, Sri Lanka • @ceylonloom" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeBrandSettingsModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">Save Brand Info</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- RESTOCK & EDIT INVENTORY MODAL                                        -->
+  <!-- ===================================================================== -->
+  <div id="inventory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="inv-modal-title" class="text-lg font-bold text-slate-900">Restock Item</h3>
+          <p id="inv-modal-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeInventoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Restock View -->
+      <form id="inv-restock-form" onsubmit="handleSaveRestock(event)" class="space-y-4">
+        <input type="hidden" id="restock-item-id" />
+        <div>
+          <label for="restock-add-qty" class="block text-xs font-semibold text-slate-700 mb-1">Add Quantity (pcs) *</label>
+          <input type="number" id="restock-add-qty" required min="1" step="1" value="10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeInventoryModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">+ Add Stock</button>
+        </div>
+      </form>
+
+      <!-- Full Edit Inventory Item View -->
+      <form id="inv-edit-form" onsubmit="handleSaveEditedInventoryItem(event)" class="hidden space-y-3">
+        <input type="hidden" id="edit-inv-id" />
+        <div>
+          <label for="edit-inv-name" class="block text-xs font-semibold text-slate-700 mb-1">Item / Design Name *</label>
+          <input type="text" id="edit-inv-name" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="edit-inv-size" class="block text-xs font-semibold text-slate-700 mb-1">Size</label>
+            <select id="edit-inv-size" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="XS">XS</option>
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+              <option value="XXL">XXL</option>
+              <option value="Free Size">Free Size</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-inv-price" class="block text-xs font-semibold text-slate-700 mb-1">Default Price (Rs.) *</label>
+            <input type="number" id="edit-inv-price" required min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="edit-inv-qty" class="block text-xs font-semibold text-slate-700 mb-1">Stock Qty (pcs) *</label>
+            <input type="number" id="edit-inv-qty" required min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="edit-inv-threshold" class="block text-xs font-semibold text-slate-700 mb-1">Low Stock Alert</label>
+            <input type="number" id="edit-inv-threshold" min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeInventoryModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINTABLE / PDF CUSTOMER INVOICE MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+    <div id="invoice-printable-sheet" class="bg-white rounded-2xl max-w-3xl w-full p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-6 my-auto">
+      <!-- Top Action Bar (Hidden when printing) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 no-print">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
+          Customer Invoice Preview
+        </span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openBrandSettingsModal()"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+          >
+            Edit Brand Name
+          </button>
+          <button
+            type="button"
+            onclick="triggerPrintInvoice()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Print / Save as PDF</span>
+          </button>
+          <button
+            type="button"
+            onclick="closeInvoiceModal()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Invoice Header -->
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Official Invoice</p>
+          <h2 id="inv-brand-title" class="text-2xl font-extrabold text-slate-900 mt-0.5">Ceylon Loom Studio</h2>
+          <p id="inv-brand-meta" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+        <div class="sm:text-right space-y-1 text-xs sm:text-sm">
+          <div><span class="text-slate-400">Invoice / Order #:</span> <strong id="inv-order-id" class="text-slate-900"></strong></div>
+          <div><span class="text-slate-400">Order Date:</span> <span id="inv-order-date" class="font-semibold text-slate-800"></span></div>
+          <div class="flex sm:justify-end items-center gap-1.5 pt-1">
+            <span id="inv-payment-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold border"></span>
+            <span id="inv-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Bill-To Block -->
+      <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Billed / Shipped To</span>
+          <p id="inv-customer-name" class="font-bold text-slate-900 text-sm sm:text-base mt-0.5"></p>
+          <p id="inv-customer-phone" class="text-slate-600"></p>
+        </div>
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Delivery Address &amp; Payment</span>
+          <p id="inv-customer-address" class="text-slate-800 font-medium mt-0.5"></p>
+          <p id="inv-payment-method" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- Itemized Table -->
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left border-collapse min-w-[480px]">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-2.5 px-3">#</th>
+              <th class="py-2.5 px-3">Item / Design</th>
+              <th class="py-2.5 px-3 text-center">Size</th>
+              <th class="py-2.5 px-3 text-right">Qty</th>
+              <th class="py-2.5 px-3 text-right">Unit Price</th>
+              <th class="py-2.5 px-3 text-right">Line Total</th>
+            </tr>
+          </thead>
+          <tbody id="inv-items-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Totals Box -->
+      <div class="flex justify-end">
+        <div class="w-full sm:w-80 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs sm:text-sm">
+          <div class="flex justify-between text-slate-600">
+            <span>Items Subtotal</span>
+            <span id="inv-subtotal" class="font-semibold text-slate-900">Rs. 0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Delivery Fee</span>
+            <span id="inv-delivery" class="font-semibold text-slate-900">Rs. 0</span>
+          </div>
+          <div class="flex justify-between pt-2.5 border-t border-slate-200 text-base font-extrabold text-slate-900">
+            <span>Grand Total</span>
+            <span id="inv-grand-total" class="text-indigo-700">Rs. 0</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 pt-2 border-t border-slate-100">
+        Thank you for shopping with <span id="inv-footer-brand" class="font-semibold text-slate-600">Ceylon Loom Studio</span>!
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ORDER DETAILS & EDIT ORDER MODAL                                      -->
+  <!-- ===================================================================== -->
+<!-- ... existing code ... -->
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="closeOrderModal()"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            id="detail-open-invoice-btn"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition"
+          >
+            <span>Invoice / PDF</span>
+          </button>
+          <button
+            type="button"
+            id="detail-switch-to-edit-btn"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition"
+          >
+            <span>Edit Order &amp; Items</span>
+          </button>
+        </div>
+      </div>
+<!-- ... existing code ... -->
+  <script>
+    // =======================================================================
+    // STATE & STORAGE CONFIGURATION
+    // =======================================================================
+    const STORAGE_KEYS = {
+      ORDERS: 'ceylon_loom_orders_v1',
+      EXPENSES: 'ceylon_loom_expenses_v1',
+      INVENTORY: 'ceylon_loom_inventory_v1',
+      BRAND: 'ceylon_loom_brand_v1',
+      ACTIVE_TAB: 'ceylon_loom_active_tab_v1',
+    };
+
+    const ORDER_STATUSES = ['Pending', 'Packed', 'Dispatched', 'Delivered', 'Returned'];
+    const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'];
+    const DEFAULT_BRAND = {
+      name: 'Ceylon Loom Studio',
+      tagline: 'Orders, Income, Expenses & Stock • Sri Lanka (LKR)',
+      phone: '+94 77 234 5678',
+      address: 'Colombo, Sri Lanka • @ceylonloom.lk',
+    };
+    const EXPENSE_CATEGORIES = [
+      'Fabric & Materials',
+      'Tailoring/Production',
+      'Packaging',
+      'Marketing/Ads',
+      'Delivery/Courier',
+      'Other',
+    ];
+
+    function getSampleInventory() {
+      return [
+        { id: 'INV-101', name: 'Linen Oversized Shirt', size: 'M', defaultPrice: 3800, qty: 14, lowThreshold: 5 },
+        { id: 'INV-102', name: 'Washed Linen Co-ord Set', size: 'M', defaultPrice: 5800, qty: 4, lowThreshold: 5 },
+        { id: 'INV-103', name: 'Heavyweight Cotton Tee', size: 'L', defaultPrice: 2650, qty: 18, lowThreshold: 5 },
+        { id: 'INV-104', name: 'Batik Midi Wrap Dress', size: 'S', defaultPrice: 6400, qty: 3, lowThreshold: 4 },
+        { id: 'INV-105', name: 'Relaxed Chino Shorts', size: 'XL', defaultPrice: 3400, qty: 9, lowThreshold: 4 },
+      ];
+    }
+
+    function normalizeInventoryItem(raw, index = 0) {
+      return {
+        id: String((raw && raw.id) || `INV-${100 + index + 1}`),
+        name: String((raw && raw.name) || 'Clothing Item').trim(),
+        size: SIZES.includes(raw && raw.size) ? raw.size : 'M',
+        defaultPrice: Math.max(0, Number(raw && raw.defaultPrice) || 0),
+        qty: Math.max(0, parseInt(raw && raw.qty, 10) || 0),
+        lowThreshold: Math.max(0, parseInt(raw && raw.lowThreshold, 10) ?? 5),
+      };
+    }
+
+// ... existing code ...
+    let orders = [];
+    let expenses = [];
+    let inventory = [];
+    let brandSettings = { ...DEFAULT_BRAND };
+    let activeTab = 'dashboard';
+    let currentInvoiceOrderId = null;
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+        localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expenses));
+        localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
+        localStorage.setItem(STORAGE_KEYS.BRAND, JSON.stringify(brandSettings));
+      } catch (err) {
+        showToast('Could not save data to browser storage.', 'error');
+      }
+    }
+
+    function initApp() {
+      try {
+        const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
+        const savedExpenses = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+        const savedInventory = localStorage.getItem(STORAGE_KEYS.INVENTORY);
+        const savedBrand = localStorage.getItem(STORAGE_KEYS.BRAND);
+        const savedTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
+
+        orders = savedOrders ? JSON.parse(savedOrders).map(normalizeOrder) : getSampleOrders();
+        expenses = savedExpenses ? JSON.parse(savedExpenses) : getSampleExpenses();
+        inventory = savedInventory
+          ? JSON.parse(savedInventory).map((item, idx) => normalizeInventoryItem(item, idx))
+          : getSampleInventory();
+        brandSettings = savedBrand ? { ...DEFAULT_BRAND, ...JSON.parse(savedBrand) } : { ...DEFAULT_BRAND };
+
+        if (!Array.isArray(orders)) orders = getSampleOrders();
+        if (!Array.isArray(expenses)) expenses = getSampleExpenses();
+        if (!Array.isArray(inventory)) inventory = getSampleInventory();
+
+        // Set default form dates to today
+        document.getElementById('order-date').value = getTodayISO();
+        document.getElementById('expense-date').value = getTodayISO();
+
+        // Sync brand header & catalog presets before rendering line items
+        applyBrandHeaderUI();
+        refreshCatalogDatalist();
+
+        // Generate next Order ID & initialize 1 default line item row
+        prepareNextOrderForm();
+
+        // Restore active tab or default to dashboard
+        const validTabs = ['dashboard', 'orders', 'expenses', 'inventory'];
+        const initialTab = validTabs.includes(savedTab) ? savedTab : 'dashboard';
+        switchTab(initialTab, false);
+
+        renderAll();
+      } catch (err) {
+        orders = getSampleOrders();
+        expenses = getSampleExpenses();
+        inventory = getSampleInventory();
+        brandSettings = { ...DEFAULT_BRAND };
+        applyBrandHeaderUI();
+        refreshCatalogDatalist();
+        prepareNextOrderForm();
+        renderAll();
+        showToast('Recovered with default sample data.', 'warn');
+      }
+    }
+
+    // =======================================================================
+    // BRAND SETTINGS & PRINTABLE INVOICE LOGIC
+    // =======================================================================
+    function applyBrandHeaderUI() {
+      document.getElementById('header-brand-name').textContent = brandSettings.name || DEFAULT_BRAND.name;
+      document.getElementById('header-brand-tagline').textContent = brandSettings.tagline || DEFAULT_BRAND.tagline;
+    }
+
+    function openBrandSettingsModal() {
+      document.getElementById('brand-input-name').value = brandSettings.name || '';
+      document.getElementById('brand-input-tagline').value = brandSettings.tagline || '';
+      document.getElementById('brand-input-phone').value = brandSettings.phone || '';
+      document.getElementById('brand-input-address').value = brandSettings.address || '';
+      const modal = document.getElementById('brand-settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBrandSettingsModal() {
+      const modal = document.getElementById('brand-settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveBrandSettings(event) {
+      event.preventDefault();
+      const name = document.getElementById('brand-input-name').value.trim();
+      if (!name) {
+        showToast('Please enter a brand name.', 'error');
+        return;
+      }
+      brandSettings = {
+        name,
+        tagline: document.getElementById('brand-input-tagline').value.trim() || DEFAULT_BRAND.tagline,
+        phone: document.getElementById('brand-input-phone').value.trim(),
+        address: document.getElementById('brand-input-address').value.trim(),
+      };
+      saveData();
+      applyBrandHeaderUI();
+      closeBrandSettingsModal();
+      if (currentInvoiceOrderId) {
+        populateInvoiceModal(currentInvoiceOrderId);
+      }
+      showToast('Brand settings updated.', 'success');
+    }
+
+    function openInvoiceModal(orderId) {
+      const raw = orders.find((o) => o.id === orderId);
+      if (!raw) return;
+      currentInvoiceOrderId = orderId;
+      populateInvoiceModal(orderId);
+      const modal = document.getElementById('invoice-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInvoiceModal() {
+      currentInvoiceOrderId = null;
+      const modal = document.getElementById('invoice-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function populateInvoiceModal(orderId) {
+      const raw = orders.find((o) => o.id === orderId);
+      if (!raw) return;
+      const order = normalizeOrder(raw);
+
+      document.getElementById('inv-brand-title').textContent = brandSettings.name || DEFAULT_BRAND.name;
+      const metaParts = [brandSettings.phone, brandSettings.address].filter(Boolean);
+      document.getElementById('inv-brand-meta').textContent = metaParts.join('  •  ') || 'Sri Lanka (LKR)';
+      document.getElementById('inv-footer-brand').textContent = brandSettings.name || DEFAULT_BRAND.name;
+
+      document.getElementById('inv-order-id').textContent = order.id;
+      document.getElementById('inv-order-date').textContent = order.date;
+
+      const payPill = document.getElementById('inv-payment-pill');
+      payPill.textContent = order.paymentStatus;
+      payPill.className =
+        order.paymentStatus === 'Paid'
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold border bg-amber-50 text-amber-700 border-amber-200';
+
+      const statusPill = document.getElementById('inv-status-pill');
+      statusPill.textContent = order.orderStatus;
+      statusPill.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadgeClasses(order.orderStatus)}`;
+
+      document.getElementById('inv-customer-name').textContent = order.customer;
+      document.getElementById('inv-customer-phone').textContent = `Phone: ${order.phone}`;
+      document.getElementById('inv-customer-address').textContent = order.address;
+      document.getElementById('inv-payment-method').textContent = `Payment Method: ${order.paymentMethod}`;
+
+      const tbody = document.getElementById('inv-items-tbody');
+      tbody.innerHTML = order.items
+        .map((it, idx) => {
+          const lineTotal = calculateLineSubtotal(it);
+          return `
+            <tr>
+              <td class="py-2.5 px-3 text-slate-400 font-medium">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHTML(it.name)}</td>
+              <td class="py-2.5 px-3 text-center">${escapeHTML(it.size)}</td>
+              <td class="py-2.5 px-3 text-right">${Number(it.qty)}</td>
+              <td class="py-2.5 px-3 text-right">${formatLKR(it.unitPrice)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-slate-900">${formatLKR(lineTotal)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      document.getElementById('inv-subtotal').textContent = formatLKR(calculateItemsSubtotal(order));
+      document.getElementById('inv-delivery').textContent = formatLKR(order.deliveryFee);
+      document.getElementById('inv-grand-total').textContent = formatLKR(calculateOrderTotal(order));
+    }
+
+    function triggerPrintInvoice() {
+      try {
+        window.print();
+      } catch (err) {
+        showToast('Print dialog could not be opened in this browser.', 'error');
+      }
+    }
+
+    // =======================================================================
+    // INVENTORY / STOCK MANAGEMENT & ORDER STOCK SYNC
+    // =======================================================================
+    function findMatchingInventoryItem(name, size) {
+      const targetName = String(name || '').trim().toLowerCase();
+      const targetSize = String(size || '').trim().toLowerCase();
+      if (!targetName) return null;
+
+      // Exact match on name + size first
+      const exact = inventory.find(
+        (inv) => inv.name.trim().toLowerCase() === targetName && inv.size.trim().toLowerCase() === targetSize
+      );
+      if (exact) return exact;
+
+      // Fallback match by design name only
+      return inventory.find((inv) => inv.name.trim().toLowerCase() === targetName) || null;
+    }
+
+    // Active stock deduction applies to non-Returned orders
+    function orderConsumesStock(order) {
+      return order && order.orderStatus !== 'Returned';
+    }
+
+    function adjustStockForOrderItems(items, deltaSign, labelContext = '') {
+      // deltaSign: -1 to deduct stock, +1 to restore stock
+      const warnings = [];
+      const list = Array.isArray(items) ? items : [];
+
+      list.forEach((it) => {
+        const qty = Math.max(0, parseInt(it.qty, 10) || 0);
+        if (qty <= 0) return;
+        const matched = findMatchingInventoryItem(it.name, it.size);
+        if (!matched) return;
+
+        const nextQty = matched.qty + deltaSign * qty;
+        if (deltaSign < 0 && nextQty < 0) {
+          warnings.push(`${matched.name} [${matched.size}] went below 0 (${nextQty})`);
+        }
+        matched.qty = Math.max(0, nextQty);
+      });
+
+      return warnings;
+    }
+
+    function refreshCatalogDatalist() {
+      const datalist = document.getElementById('clothing-catalog-presets');
+      if (!datalist) return;
+
+      const options = inventory.map(
+        (inv) =>
+          `<option value="${escapeHTML(inv.name)}" data-size="${escapeHTML(inv.size)}" data-price="${Number(inv.defaultPrice)}" label="${escapeHTML(inv.size)} • ${inv.qty} in stock • ${formatLKR(inv.defaultPrice)}"></option>`
+      );
+      datalist.innerHTML = options.join('');
+    }
+
+    function generateNextInventoryId() {
+      let maxNum = 100;
+      inventory.forEach((item) => {
+        const match = String(item.id || '').match(/INV-(\d+)/i);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      return `INV-${maxNum + 1}`;
+    }
+
+    function handleAddInventoryItem(event) {
+      event.preventDefault();
+      const name = document.getElementById('inv-name').value.trim();
+      const size = document.getElementById('inv-size').value;
+      const defaultPrice = Math.max(0, Number(document.getElementById('inv-price').value) || 0);
+      const qty = Math.max(0, parseInt(document.getElementById('inv-qty').value, 10) || 0);
+      const lowThreshold = Math.max(0, parseInt(document.getElementById('inv-low-threshold').value, 10) ?? 5);
+
+      if (!name) {
+        showToast('Please enter an item / design name.', 'error');
+        return;
+      }
+
+      // If same design + size already exists in inventory, add stock & update price
+      const existing = inventory.find(
+        (it) => it.name.trim().toLowerCase() === name.toLowerCase() && it.size === size
+      );
+      if (existing) {
+        existing.qty += qty;
+        existing.defaultPrice = defaultPrice;
+        existing.lowThreshold = lowThreshold;
+        saveData();
+        refreshCatalogDatalist();
+        document.getElementById('inventory-form').reset();
+        document.getElementById('inv-qty').value = '10';
+        document.getElementById('inv-low-threshold').value = '5';
+        renderAll();
+        showToast(`Added +${qty} pcs to existing ${existing.name} [${existing.size}] (Now ${existing.qty} pcs).`, 'success');
+        return;
+      }
+
+      const newItem = normalizeInventoryItem({
+        id: generateNextInventoryId(),
+        name,
+        size,
+        defaultPrice,
+        qty,
+        lowThreshold,
+      });
+
+      inventory.unshift(newItem);
+      saveData();
+      refreshCatalogDatalist();
+      document.getElementById('inventory-form').reset();
+      document.getElementById('inv-qty').value = '10';
+      document.getElementById('inv-low-threshold').value = '5';
+      renderAll();
+      showToast(`Added ${newItem.name} [${newItem.size}] (${newItem.qty} pcs) to inventory.`, 'success');
+    }
+
+    function openRestockModal(itemId) {
+      const item = inventory.find((i) => i.id === itemId);
+      if (!item) return;
+      document.getElementById('inv-modal-title').textContent = `Restock: ${item.name}`;
+      document.getElementById('inv-modal-subtitle').textContent = `Size ${item.size} • Current stock: ${item.qty} pcs`;
+      document.getElementById('restock-item-id').value = item.id;
+      document.getElementById('restock-add-qty').value = '10';
+
+      document.getElementById('inv-edit-form').classList.add('hidden');
+      document.getElementById('inv-restock-form').classList.remove('hidden');
+
+      const modal = document.getElementById('inventory-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditInventoryModal(itemId) {
+      const item = inventory.find((i) => i.id === itemId);
+      if (!item) return;
+      document.getElementById('inv-modal-title').textContent = 'Edit Stock Item';
+      document.getElementById('inv-modal-subtitle').textContent = `ID: ${item.id}`;
+      document.getElementById('edit-inv-id').value = item.id;
+      document.getElementById('edit-inv-name').value = item.name;
+      document.getElementById('edit-inv-size').value = item.size;
+      document.getElementById('edit-inv-price').value = item.defaultPrice;
+      document.getElementById('edit-inv-qty').value = item.qty;
+      document.getElementById('edit-inv-threshold').value = item.lowThreshold;
+
+      document.getElementById('inv-restock-form').classList.add('hidden');
+      document.getElementById('inv-edit-form').classList.remove('hidden');
+
+      const modal = document.getElementById('inventory-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInventoryModal() {
+      const modal = document.getElementById('inventory-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveRestock(event) {
+      event.preventDefault();
+      const id = document.getElementById('restock-item-id').value;
+      const addQty = Math.max(1, parseInt(document.getElementById('restock-add-qty').value, 10) || 0);
+      const item = inventory.find((i) => i.id === id);
+      if (!item) return;
+
+      item.qty += addQty;
+      saveData();
+      refreshCatalogDatalist();
+      closeInventoryModal();
+      renderAll();
+      showToast(`Restocked +${addQty} pcs for ${item.name} [${item.size}] (Total: ${item.qty} pcs).`, 'success');
+    }
+
+    function handleSaveEditedInventoryItem(event) {
+      event.preventDefault();
+      const id = document.getElementById('edit-inv-id').value;
+      const idx = inventory.findIndex((i) => i.id === id);
+      if (idx === -1) return;
+
+      const name = document.getElementById('edit-inv-name').value.trim();
+      if (!name) {
+        showToast('Item name cannot be empty.', 'error');
+        return;
+      }
+
+      inventory[idx] = normalizeInventoryItem(
+        {
+          id,
+          name,
+          size: document.getElementById('edit-inv-size').value,
+          defaultPrice: document.getElementById('edit-inv-price').value,
+          qty: document.getElementById('edit-inv-qty').value,
+          lowThreshold: document.getElementById('edit-inv-threshold').value,
+        },
+        idx
+      );
+
+      saveData();
+      refreshCatalogDatalist();
+      closeInventoryModal();
+      renderAll();
+      showToast(`Updated ${name} in inventory.`, 'success');
+    }
+
+    function deleteInventoryItem(id) {
+      const item = inventory.find((i) => i.id === id);
+      if (!item) return;
+      inventory = inventory.filter((i) => i.id !== id);
+      saveData();
+      refreshCatalogDatalist();
+      renderAll();
+      showToast(`Removed ${item.name} [${item.size}] from inventory.`, 'info');
+    }
+
+    function renderInventoryTable() {
+      const search = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
+      const filter = document.getElementById('inventory-filter-stock')?.value || 'ALL';
+
+      const totalUnits = inventory.reduce((s, it) => s + (parseInt(it.qty, 10) || 0), 0);
+      const retailValue = inventory.reduce(
+        (s, it) => s + (parseInt(it.qty, 10) || 0) * (Number(it.defaultPrice) || 0),
+        0
+      );
+      const lowItems = inventory.filter((it) => it.qty <= it.lowThreshold);
+
+      document.getElementById('inv-total-units').textContent = `${totalUnits} pcs`;
+      document.getElementById('inv-retail-value').textContent = formatLKR(retailValue);
+      document.getElementById('inv-low-count').textContent = `${lowItems.length} ${lowItems.length === 1 ? 'item' : 'items'}`;
+
+      const badge = document.getElementById('nav-low-stock-badge');
+      if (lowItems.length > 0) {
+        badge.textContent = String(lowItems.length);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const filtered = inventory.filter((it) => {
+        const matchesSearch =
+          !search ||
+          `${it.name} ${it.size} ${it.id}`.toLowerCase().includes(search);
+        if (!matchesSearch) return false;
+        if (filter === 'OUT') return it.qty === 0;
+        if (filter === 'LOW_OR_OUT') return it.qty <= it.lowThreshold;
+        if (filter === 'IN_STOCK') return it.qty > it.lowThreshold;
+        return true;
+      });
+
+      document.getElementById('inventory-count-badge').textContent = `${filtered.length} of ${inventory.length}`;
+
+      const tbody = document.getElementById('inventory-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-sm text-slate-400">
+              No clothing stock items match your filter. Add a design above to track stock.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((it) => {
+          const isOut = it.qty === 0;
+          const isLow = !isOut && it.qty <= it.lowThreshold;
+          const statusBadge = isOut
+            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Out of Stock</span>'
+            : isLow
+              ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Low (&le;${it.lowThreshold})</span>`
+              : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">In Stock</span>';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-3 font-semibold text-slate-900">${escapeHTML(it.name)}</td>
+              <td class="py-3 px-3 text-center">
+                <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${escapeHTML(it.size)}</span>
+              </td>
+              <td class="py-3 px-3 text-right font-medium text-slate-800 whitespace-nowrap">${formatLKR(it.defaultPrice)}</td>
+              <td class="py-3 px-3 text-right font-extrabold ${isOut ? 'text-rose-600' : isLow ? 'text-amber-700' : 'text-slate-900'} whitespace-nowrap">
+                ${Number(it.qty)} pcs
+              </td>
+              <td class="py-3 px-3 text-right text-xs font-semibold text-slate-700 whitespace-nowrap">
+                ${formatLKR((Number(it.qty) || 0) * (Number(it.defaultPrice) || 0))}
+              </td>
+              <td class="py-3 px-3 whitespace-nowrap">${statusBadge}</td>
+              <td class="py-3 px-3 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="openRestockModal('${escapeHTML(it.id)}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition"
+                  >
+                    + Restock
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openEditInventoryModal('${escapeHTML(it.id)}')"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition"
+                    title="Edit stock item"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteInventoryItem('${escapeHTML(it.id)}')"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    title="Delete stock item"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // =======================================================================
+    // TAB NAVIGATION & UI HELPERS
+    // =======================================================================
+    function switchTab(tabName, persist = true) {
+      const validTabs = ['dashboard', 'orders', 'expenses', 'inventory'];
+      if (!validTabs.includes(tabName)) return;
+      activeTab = tabName;
+
+      if (persist) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, activeTab);
+        } catch (err) {
+          // Ignore storage error
+        }
+      }
+
+      validTabs.forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
+          btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
+          btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+    }
+
+// ... existing code ...
+    // Optional quick-fill when picking/typing a catalog/inventory item name
+    function handleItemPresetAutofill(nameInput, mode) {
+      const row = nameInput.closest('.order-item-row');
+      if (!row) return;
+      const priceInput = row.querySelector('.item-price-input');
+      const sizeInput = row.querySelector('.item-size-input');
+      if (!priceInput) return;
+
+      const normalized = nameInput.value.trim().toLowerCase();
+      const matchedInv = inventory.find((inv) => inv.name.trim().toLowerCase() === normalized);
+
+      if (matchedInv) {
+        if (sizeInput && !sizeInput.dataset.manualSize) {
+          sizeInput.value = matchedInv.size;
+        }
+        if (priceInput.dataset.manualPrice !== 'true') {
+          priceInput.value = matchedInv.defaultPrice;
+        }
+      }
+
+      if (mode === 'edit') {
+        updateEditOrderLiveTotal();
+      } else {
+        updateOrderLiveTotal();
+      }
+    }
+
+// ... existing code ...
+      orders.unshift(newOrder);
+      let stockWarnings = [];
+      if (orderConsumesStock(newOrder)) {
+        stockWarnings = adjustStockForOrderItems(newOrder.items, -1, newOrder.id);
+      }
+      saveData();
+
+      // Reset inputs cleanly
+      document.getElementById('order-customer').value = '';
+      document.getElementById('order-phone').value = '';
+      document.getElementById('order-address').value = '';
+      document.getElementById('order-delivery-fee').value = '400';
+      document.getElementById('order-status').value = 'Pending';
+      document.getElementById('order-payment-status').value = 'Unpaid';
+      prepareNextOrderForm();
+
+      renderAll();
+      if (stockWarnings.length > 0) {
+        showToast(`Order ${id} saved, but low stock alert: ${stockWarnings.join('; ')}.`, 'warn');
+      } else {
+        showToast(
+          `Order ${id} saved & stock updated (${items.length} item${items.length > 1 ? 's' : ''} • ${formatLKR(calculateOrderTotal(newOrder))}).`,
+          'success'
+        );
+      }
+    }
+
+    function quickUpdateOrderStatus(orderId, newStatus) {
+      const idx = orders.findIndex((o) => o.id === orderId);
+      if (idx === -1) return;
+      const prev = normalizeOrder(orders[idx]);
+      const next = { ...prev, orderStatus: newStatus };
+
+      const wasActive = orderConsumesStock(prev);
+      const willBeActive = orderConsumesStock(next);
+
+      if (wasActive && !willBeActive) {
+        // Marked as Returned -> restore stock
+        adjustStockForOrderItems(prev.items, +1, orderId);
+        showToast(`Order ${orderId} marked Returned — stock restored.`, 'info');
+      } else if (!wasActive && willBeActive) {
+        // Changed from Returned back to active status -> deduct stock again
+        adjustStockForOrderItems(next.items, -1, orderId);
+        showToast(`Order ${orderId} reactivated — stock deducted.`, 'info');
+      } else {
+        showToast(`Order ${orderId} status → ${newStatus}`, 'info');
+      }
+
+      orders[idx] = next;
+      saveData();
+      renderAll();
+    }
+
+    function quickUpdatePaymentStatus(orderId, newPaymentStatus) {
+      const idx = orders.findIndex((o) => o.id === orderId);
+      if (idx === -1) return;
+      orders[idx] = normalizeOrder({ ...orders[idx], paymentStatus: newPaymentStatus });
+      saveData();
+      renderAll();
+      showToast(`Order ${orderId} payment → ${newPaymentStatus}`, 'success');
+    }
+
+    function deleteOrder(orderId) {
+      const target = orders.find((o) => o.id === orderId);
+      if (!target) return;
+      const norm = normalizeOrder(target);
+      if (orderConsumesStock(norm)) {
+        adjustStockForOrderItems(norm.items, +1, orderId);
+      }
+      orders = orders.filter((o) => o.id !== orderId);
+      saveData();
+      renderAll();
+      showToast(`Deleted order ${orderId} & restored stock.`, 'info');
+    }
+
+// ... existing code ...
+              <td class="py-3 px-3 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    onclick="openInvoiceModal('${escapeHTML(o.id)}')"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition"
+                    title="Print / PDF Invoice"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openOrderModal('${escapeHTML(o.id)}', 'view')"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition"
+                    title="View item breakdown"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openOrderModal('${escapeHTML(o.id)}', 'edit')"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition"
+                    title="Edit order & items"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteOrder('${escapeHTML(o.id)}')"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    title="Delete order"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+// ... existing code ...
+      document.getElementById('detail-items-subtotal').textContent = formatLKR(itemsSubtotal);
+      document.getElementById('detail-delivery-fee').textContent = formatLKR(order.deliveryFee);
+      document.getElementById('detail-grand-total').textContent = formatLKR(grandTotal);
+
+      const invoiceBtn = document.getElementById('detail-open-invoice-btn');
+      invoiceBtn.onclick = () => {
+        closeOrderModal();
+        openInvoiceModal(order.id);
+      };
+
+      const editBtn = document.getElementById('detail-switch-to-edit-btn');
+      editBtn.onclick = () => switchOrderModalMode('edit', order);
+    }
+
+// ... existing code ...
+      const updatedOrder = normalizeOrder({
+        id: nextId,
+        date: document.getElementById('edit-order-date').value,
+        customer,
+        phone,
+        address,
+        items,
+        deliveryFee: Math.max(0, Number(document.getElementById('edit-order-delivery-fee').value) || 0),
+        paymentMethod: document.getElementById('edit-order-payment-method').value,
+        orderStatus: document.getElementById('edit-order-status').value,
+        paymentStatus: document.getElementById('edit-order-payment-status').value,
+      });
+
+      const prevOrder = normalizeOrder(orders[idx]);
+      if (orderConsumesStock(prevOrder)) {
+        adjustStockForOrderItems(prevOrder.items, +1, prevOrder.id);
+      }
+      if (orderConsumesStock(updatedOrder)) {
+        adjustStockForOrderItems(updatedOrder.items, -1, updatedOrder.id);
+      }
+
+      orders[idx] = updatedOrder;
+      saveData();
+      closeOrderModal();
+      renderAll();
+      showToast(`Updated order ${updatedOrder.id} & synced stock (${formatLKR(calculateOrderTotal(updatedOrder))}).`, 'success');
+    }
+
+// ... existing code ...
+    function renderAll() {
+      renderDashboard();
+      renderOrdersTable();
+      renderExpensesTable();
+      renderInventoryTable();
+    }
+
+    function renderDashboard() {
+      const normalizedOrders = orders.map(normalizeOrder);
+      const totalOrders = normalizedOrders.length;
+      const pendingCount = normalizedOrders.filter((o) => o.orderStatus === 'Pending').length;
+      const deliveredCount = normalizedOrders.filter((o) => o.orderStatus === 'Delivered').length;
+
+      // Paid Income = sum of total amounts for orders marked Paid
+      const paidOrders = normalizedOrders.filter((o) => o.paymentStatus === 'Paid');
+      const unpaidOrders = normalizedOrders.filter((o) => o.paymentStatus !== 'Paid');
+
+      const paidIncome = paidOrders.reduce((sum, o) => sum + calculateOrderTotal(o), 0);
+      const unpaidTotal = unpaidOrders.reduce((sum, o) => sum + calculateOrderTotal(o), 0);
+      const totalExpenses = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const netProfit = paidIncome - totalExpenses;
+
+      // KPI Cards
+      document.getElementById('kpi-total-orders').textContent = String(totalOrders);
+      document.getElementById('kpi-pending-delivered').textContent = `${pendingCount} Pending • ${deliveredCount} Delivered`;
+
+      document.getElementById('kpi-paid-income').textContent = formatLKR(paidIncome);
+      document.getElementById('kpi-paid-count').textContent = `${paidOrders.length} Paid order${paidOrders.length === 1 ? '' : 's'}`;
+
+      document.getElementById('kpi-total-expenses').textContent = formatLKR(totalExpenses);
+      document.getElementById('kpi-expenses-count').textContent = `${expenses.length} expense entr${expenses.length === 1 ? 'y' : 'ies'}`;
+
+      const profitEl = document.getElementById('kpi-net-profit');
+      profitEl.textContent = formatLKR(netProfit);
+      profitEl.className = `mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight ${
+        netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'
+      }`;
+
+      const marginBadge = document.getElementById('dash-net-margin-badge');
+      if (paidIncome > 0) {
+        const marginPct = ((netProfit / paidIncome) * 100).toFixed(1);
+        marginBadge.textContent = `Margin: ${marginPct}%`;
+        marginBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+          netProfit >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+        }`;
+      } else {
+        marginBadge.textContent = 'Margin: 0%';
+        marginBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700';
+      }
+
+      // Low Stock Banner on Dashboard
+      const lowStockItems = inventory.filter((it) => it.qty <= it.lowThreshold);
+      const lowBanner = document.getElementById('dashboard-low-stock-banner');
+      if (lowStockItems.length > 0) {
+        lowBanner.classList.remove('hidden');
+        lowBanner.classList.add('flex');
+        document.getElementById('dashboard-low-stock-text').textContent = lowStockItems
+          .map((it) => `${it.name} [${it.size}]: ${it.qty} pcs left`)
+          .join(' • ');
+      } else {
+        lowBanner.classList.add('hidden');
+        lowBanner.classList.remove('flex');
+      }
+
+      // Cashflow & Order Status Breakdown
+// ... existing code ...
+    function exportJSONBackup() {
+      try {
+        const payload = {
+          app: 'ClothingBrandTracker',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          brand: brandSettings,
+          orders,
+          expenses,
+          inventory,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `clothing-brand-backup-${getTodayISO()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('JSON backup downloaded (Orders, Expenses, Inventory & Brand).', 'success');
+      } catch (err) {
+        showToast('Failed to export JSON backup.', 'error');
+      }
+    }
+
+    function handleRestoreJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || '{}'));
+          if (!Array.isArray(parsed.orders) || !Array.isArray(parsed.expenses)) {
+            showToast('Invalid backup file format.', 'error');
+            return;
+          }
+          orders = parsed.orders.map(normalizeOrder);
+          expenses = parsed.expenses;
+          inventory = Array.isArray(parsed.inventory)
+            ? parsed.inventory.map((item, idx) => normalizeInventoryItem(item, idx))
+            : getSampleInventory();
+          brandSettings = parsed.brand ? { ...DEFAULT_BRAND, ...parsed.brand } : brandSettings;
+
+          saveData();
+          applyBrandHeaderUI();
+          refreshCatalogDatalist();
+          prepareNextOrderForm();
+          renderAll();
+          showToast('Backup restored successfully!', 'success');
+        } catch (err) {
+          showToast('Could not read JSON file. Please check the file.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportAllToCSV() {
+      try {
+        const rows = [
+          [
+            'Type',
+            'ID',
+            'Date',
+            'Customer / Category',
+            'Phone / Payment Method',
+            'Address / Description',
+            'Items & Sizes',
+            'Total Qty',
+            'Expense / Unit Amount (Rs.)',
+            'Delivery Fee (Rs.)',
+            'Order Total (Rs.)',
+            'Order Status',
+            'Payment Status',
+          ],
+        ];
+
+        orders.forEach((o) => {
+          const norm = normalizeOrder(o);
+          const itemsDesc = norm.items
+            .map((it) => `${it.name} [${it.size}] x${it.qty} @ Rs.${it.unitPrice}`)
+            .join(' | ');
+          const totalQty = norm.items.reduce((s, it) => s + it.qty, 0);
+          rows.push([
+            'Order',
+            norm.id,
+            norm.date,
+            norm.customer,
+            `${norm.phone} (${norm.paymentMethod})`,
+            norm.address,
+            itemsDesc,
+            totalQty,
+            '',
+            norm.deliveryFee,
+            calculateOrderTotal(norm),
+            norm.orderStatus,
+            norm.paymentStatus,
+          ]);
+        });
+
+        expenses.forEach((ex) => {
+          rows.push([
+            'Expense',
+            ex.id || '',
+            ex.date || '',
+            ex.category || '',
+            ex.paymentMethod || '',
+            ex.description || '',
+            '',
+            '',
+            Number(ex.amount) || 0,
+            '',
+            '',
+            '',
+            'Recorded',
+          ]);
+        });
+
+        inventory.forEach((inv) => {
+          rows.push([
+            'Inventory',
+            inv.id,
+            getTodayISO(),
+            inv.name,
+            `Size: ${inv.size}`,
+            `Low Alert: ${inv.lowThreshold} pcs`,
+            `${inv.name} [${inv.size}]`,
+            inv.qty,
+            inv.defaultPrice,
+            '',
+            (Number(inv.qty) || 0) * (Number(inv.defaultPrice) || 0),
+            inv.qty === 0 ? 'Out of Stock' : inv.qty <= inv.lowThreshold ? 'Low Stock' : 'In Stock',
+            '',
+          ]);
+        });
+
+        const csvContent = rows
+          .map((row) =>
+            row
+              .map((cell) => {
+                const str = String(cell ?? '');
+                const escaped = str.replace(/"/g, '""');
+                return `"${escaped}"`;
+              })
+              .join(',')
+          )
+          .join('\n');
+
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `clothing-brand-tracker-${getTodayISO()}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast('CSV exported (Orders, Expenses & Inventory).', 'success');
+      } catch (err) {
+        showToast('Failed to export CSV.', 'error');
+      }
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetSampleData() {
+      orders = getSampleOrders();
+      expenses = getSampleExpenses();
+      inventory = getSampleInventory();
+      brandSettings = { ...DEFAULT_BRAND };
+      saveData();
+      applyBrandHeaderUI();
+      refreshCatalogDatalist();
+      prepareNextOrderForm();
+      closeResetModal();
+      renderAll();
+      showToast('Sample orders, expenses, inventory & brand info restored.', 'success');
+    }
+  </script>
+</body>
+</html>
